@@ -302,7 +302,7 @@ def _pydantic_model_to_fields(model: pydantic.BaseModel) -> List[pa.Field]:
 
 
 def _unwrap_annotated(tp: Any) -> Any:
-    """"Recursively strip Annotated wrappers, returning the underlying type."""
+    """Recursively strip Annotated wrappers, returning the underlying type."""
     origin = get_origin(tp)
     if origin is Annotated:
         args = get_args(tp)
