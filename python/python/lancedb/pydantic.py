@@ -13,6 +13,7 @@ from datetime import date, datetime, time, timedelta
 from enum import Enum
 from typing import (
     TYPE_CHECKING,
+    Annotated,
     Any,
     List,
     Literal,
@@ -299,7 +300,19 @@ def _pydantic_model_to_fields(model: pydantic.BaseModel) -> List[pa.Field]:
     ]
 
 
+
+def _unwrap_annotated(tp: Any) -> Any:
+    """"Recursively strip Annotated wrappers, returning the underlying type."""
+    origin = get_origin(tp)
+    if origin is Annotated:
+        args = get_args(tp)
+        if args:
+            return _unwrap_annotated(args[0])
+    return tp
+
 def _pydantic_type_to_arrow_type(tp: Any, field: FieldInfo) -> pa.DataType:
+    tp = _unwrap_annotated(tp)
+
     def _safe_issubclass(candidate: Any, base: type) -> bool:
         try:
             return issubclass(candidate, base)
