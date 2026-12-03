@@ -1,3 +1,13 @@
+    if get_origin(tp) is Annotated:
+        # Pydantic strips Annotated from a field's own annotation, but keeps it on
+        # constrained types nested inside Optional or List, e.g. List[PositiveInt].
+        inner = get_args(tp)[0]
+        unwrapped = _unwrap_optional_annotation(inner)
+        return _pydantic_type_to_arrow_type(
+            inner if unwrapped is None else unwrapped, field
+        )
+
+    Annotated,
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright The LanceDB Authors
 
